@@ -1,2 +1,2 @@
-// Publish only guides approved for release on or after their scheduled date.
+// Generated from approved student-only master content.
 window.PUBLISHED_GUIDES = {};
