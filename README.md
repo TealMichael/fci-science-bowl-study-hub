@@ -9,7 +9,7 @@ GitHub Pages is blocked on FCI student devices. Deploy the same repository on St
 - Repository: `TealMichael/fci-science-bowl-study-hub`
 - Branch: `main`
 - Entrypoint: `streamlit_app.py`
-- Requested subdomain: `fci-science-bowl-study-hub` (subject to availability)
+- Deployed subdomain: `fci-science-bowl-study` — https://fci-science-bowl-study.streamlit.app/ (coach confirmed school-device access)
 - Python: 3.12
 - Visibility: public; no student login or app secrets required.
 
@@ -21,7 +21,7 @@ The private Challenge repository's existing `publish-study-guides.yml` workflow 
 
 ## Cutover checklist
 
-1. Deploy the app using the settings above. Confirm the actual public URL.
+1. Done: app deployed to https://fci-science-bowl-study.streamlit.app/; coach confirmed access from school device.
 2. On a school-managed student device, test the new URL, flashcards, mastery after refresh, science workout, practice tabs/date locks, navigation, and Challenge link.
 3. Confirm that the first due guide is published by the private workflow and appears on a fresh Streamlit page. Never publish future content to rehearse.
 4. After the new host works, change the Challenge app Study Hub URL, private Coach Dashboard Quick Links/presentation resource mapping, student welcome handout/QR code, and handoff document. Do not delete the existing GitHub Pages fallback until the cutover is verified. Do not modify live quiz or enrollment records.
