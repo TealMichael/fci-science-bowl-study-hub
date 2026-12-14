@@ -83,6 +83,10 @@ def render_study_hub(html, raw, *, today=None, practice=None):
         raise ValueError('The Study Hub HTML template has changed; inspect it before deployment')
     entry = f'#practice-{practice}' if isinstance(practice,int) and 1<=practice<=7 else ''
     bridge = BRIDGE.replace('__FCI_ENTRY__',json.dumps(entry))
+    # A srcdoc iframe cannot reliably use replaceState on its own about: URL.
+    # Keep the original practice tab behavior, updating the host fragment instead.
+    html = html.replace("history.replaceState(null,'',`#practice-${i+1}`)",
+                        "try{window.parent.history.replaceState(null,'',`#practice-${i+1}`)}catch{}")
     return html.replace(SCRIPT_TAG,'<script>'+PREFIX+data+';</script>').replace('</body>',bridge+'</body>')
 
 
