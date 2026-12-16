@@ -79,7 +79,7 @@ function item(prefix) {
 // Values transcribed independently from Supply List, Experiment and Handbook.
 const expected={
  'dec18-focus-1':'2',
- 'dec18-focus-2':'1 yard',
+ 'dec18-focus-2':'No. It needs 2 more inches of string.',
  'dec18-focus-3':'1 yard of each',
  'dec18-focus-4':'10',
  'dec18-focus-5':'5',
@@ -120,3 +120,30 @@ assert.equal(item('r2-3-9').answer,'A, because its range is '+(41-38)+' seconds.
 assert.equal(item('r2-1-14').answer,'Two');
 assert(html.includes("day>='2026-12-15'&&day<='2026-12-18'"));
 console.log('Passed 118 workout question structure checks, 25 source-fact checks, material combinations, EDP order and selected calculation regressions.');
+
+// Exercise the real picker across both calendar modes without a database or network.
+const workout = html.slice(html.indexOf('const authored='),html.indexOf('function render(){byId(\'workout-progress\')'));
+const simulate=vm.runInNewContext(data+'\n'+workout+`
+function screen(){}
+function render(){}
+(day)=>{
+  schoolDate=()=>day;
+  begin();
+  return session.map(q=>({id:q.id,topic:q.topic,kit:!!q.checkKit,
+    ok:choices(q).filter(c=>c===q.answer).length===1}));
+}`,{document:{getElementById:()=>({})},localStorage:{getItem:()=>null},window:{addEventListener(){}},mastery:new Map(),schoolDate:()=> '2026-12-16'});
+for (const day of ['2026-12-14','2026-12-15','2026-12-18','2026-12-19']) {
+  for(let i=0;i<40;i++){
+    const set=simulate(day);
+    const focused=day>='2026-12-15'&&day<='2026-12-18';
+    assert.equal(set.length,8);
+    assert.equal(new Set(set.map(q=>q.id)).size,8);
+    assert(set.every(q=>q.ok&&q.id.startsWith('dec18-focus-')===focused));
+    assert.equal(set.filter(q=>q.kit).length,focused?1:0);
+  }
+}
+assert.match(item('r2-2-14').explanation,/sugar/i);
+assert.doesNotMatch(item('r2-2-14').explanation,/first question/i);
+assert.match(item('r2-1-5').prompt,/vertical/);
+assert.match(item('dec18-focus-14').choices[2],/onto the test side/);
+assert.match(item('dec18-focus-28').answer,/4 attempts, time N\/A/);
