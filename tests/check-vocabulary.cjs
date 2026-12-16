@@ -48,3 +48,75 @@ el('vocab-set').value='Engineering steps';el('vocab-set').onchange();assert.equa
 ({el,ctx}=launch(true));el('flip').onclick();el('got-it').onclick();assert.match(el('mastery-notice').textContent,/only for this visit/);
 assert(html.includes('if(!isOpen(i))'),'Practice date gate retained');
 console.log('Passed official vocabulary coverage, mastery, focus, persistence, reverse review, clear progress and storage fallback.');
+
+
+// Source-verified workout regression checks (IASP 2026–27 documents).
+function jsonConstant(name) {
+  const match=html.match(new RegExp('^const '+name+'=([^\\n]+);$','m'));
+  assert(match, 'Missing bank: '+name);
+  return JSON.parse(match[1]);
+}
+const authored=jsonConstant('authored'), decemberFocus=jsonConstant('decemberFocus');
+const wordsForAudit=jsonConstant('words'), distractors=jsonConstant('vocabularyDistractors');
+assert.equal(authored.length,56);
+assert.equal(decemberFocus.length,28);
+assert.equal(wordsForAudit.length,34);
+assert.equal(distractors.length,wordsForAudit.length);
+const allWorkoutQuestions=[...authored,...decemberFocus,...wordsForAudit.map((w,i)=>({
+  id:'vocabulary-'+i, answer:w[0], choices:[w[0],...distractors[i].map(j=>wordsForAudit[j][0])]
+}))];
+assert.equal(new Set(allWorkoutQuestions.map(q=>q.id)).size,118);
+for(const q of allWorkoutQuestions) {
+  assert.equal(q.choices.length,4,q.id);
+  assert.equal(new Set(q.choices).size,4,q.id);
+  assert.equal(q.choices.filter(c=>c===q.answer).length,1,q.id);
+}
+function item(prefix) {
+  const q=allWorkoutQuestions.find(q=>q.id===prefix||q.id.startsWith(prefix+'-'));
+  assert(q,'Missing '+prefix);
+  return q;
+}
+// Values transcribed independently from Supply List, Experiment and Handbook.
+const expected={
+ 'dec18-focus-1':'2',
+ 'dec18-focus-2':'1 yard',
+ 'dec18-focus-3':'1 yard of each',
+ 'dec18-focus-4':'10',
+ 'dec18-focus-5':'5',
+ 'dec18-focus-6':'8 letter-size sheets',
+ 'dec18-focus-7':'Two empty plastic 16-ounce bottles',
+ 'dec18-focus-8':'1',
+ 'dec18-focus-9':'2 cups, 4 rubber bands, 7 sheets of cardstock',
+ 'dec18-focus-10':'Ping-pong ball',
+ 'dec18-focus-11':'Attach it to the tabletop without touching the wall.',
+ 'dec18-focus-12':'Above the top of the wall',
+ 'dec18-focus-13':'12 inches',
+ 'dec18-focus-14':'They remain on the build side while their device reaches the ball.',
+ 'dec18-focus-15':'When the device crosses the fence line',
+ 'r2-4-1':"12 inches high, across the table's length",
+ 'r2-4-2':'2 inches wide × 1 inch high',
+ 'r2-4-3':'3 inches from the wall, aligned with the opening and beneath the branch',
+ 'r2-4-4':'45° from the wall, extending 4–6 inches onto the test side',
+ 'r2-4-5':'A 1-inch-thick rod',
+ 'r2-4-6':'A fresh full set of the listed materials',
+ 'r2-4-7':'Design drawing, supply list and simple machines used',
+ 'r2-4-10':'Team and Experiment',
+ 'r2-4-11':'90 minutes',
+ 'r2-4-12':'12 points'
+};
+for(const [id,answer] of Object.entries(expected)) assert.equal(item(id).answer,answer,id);
+const material=item('dec18-focus-9');
+const withinKit=material.choices.filter(c=>{
+  const n=c.match(/\d+/g).map(Number);
+  return n.length===3&&n[0]<=2&&n[1]<=5&&n[2]<=8;
+});
+assert.deepEqual(withinKit,[material.answer]);
+assert.match(item('r2-2-9').prompt,/correct order/i);
+assert.equal(item('r2-2-9').answer,'Define → Ask → Imagine → Plan → Prototype → Test → Improve');
+assert.match(item('dec18-focus-20').prompt,/correct order/i);
+assert.equal(item('dec18-focus-20').answer,'Plan → Prototype → Test → Improve');
+assert.equal(item('r2-3-2').answer,((25+27+26)/3)+' cm');
+assert.equal(item('r2-3-9').answer,'A, because its range is '+(41-38)+' seconds.');
+assert.equal(item('r2-1-14').answer,'Two');
+assert(html.includes("day>='2026-12-15'&&day<='2026-12-18'"));
+console.log('Passed 118 workout question structure checks, 25 source-fact checks, material combinations, EDP order and selected calculation regressions.');
