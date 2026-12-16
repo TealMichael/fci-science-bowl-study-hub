@@ -105,7 +105,12 @@ const expected={
  'r2-4-12':'12 points'
 };
 for(const [id,answer] of Object.entries(expected)) assert.equal(item(id).answer,answer,id);
+const stringPlan=item('dec18-focus-2');
 const material=item('dec18-focus-9');
+assert.deepEqual(decemberFocus.filter(q=>q.checkKit).map(q=>q.id),[stringPlan.id,material.id]);
+assert.match(stringPlan.prompt,/two 19-inch pieces of string, 9 sticks and 2 empty 16-ounce plastic water bottles/);
+assert.equal(stringPlan.answer,'No. It needs '+(2*19-36)+' more inches of string.');
+assert.match(stringPlan.explanation,/10 sticks and 2 bottles/);
 const withinKit=material.choices.filter(c=>{
   const n=c.match(/\d+/g).map(Number);
   return n.length===3&&n[0]<=2&&n[1]<=5&&n[2]<=8;
