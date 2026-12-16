@@ -8,7 +8,8 @@ window.PUBLISHED_GUIDES = {
       "Explain criteria (success goals) and constraints (limits), including permitted supplies.",
       "Recognize the seven engineering steps and why testing and improving matter.",
       "Review the competition format and team expectations.",
-      "For Friday, review the engineering steps and experiment rules. Simple machines and design planning will be taught Friday; no completed sketch is expected from Practice 1."
+      "Before Friday, check a sample plan for a drawing, a supply list and a list of simple machines. Compare the amounts with the supply limits for one round.",
+      "Review the engineering steps and experiment rules. We will learn about machines and draw our design on Friday. You do not need to bring a sketch."
     ],
     "links": [
       [
@@ -46,7 +47,7 @@ window.PUBLISHED_GUIDES = {
       },
       {
         "answer": "Each answers 15 questions independently. The four scores are averaged for up to 15 points.",
-        "explanation": "Earn up to 5 points at each of our seven practices. The four highest totals lead for the Individual Round. A missed quiz earns 0 points and there are no makeups. Equal totals share a rank. Everyone stays on the team.",
+        "explanation": "IASP uses the four competitors\u2019 average for this round. FCI selects students separately. All seven practice scores count, up to 5 points each. The top four totals lead. Missed quizzes earn zero with no makeups. Ties share a rank. Everyone stays on the team.",
         "prompt": "How do four individual competitors contribute one team score?"
       },
       {
@@ -65,8 +66,8 @@ window.PUBLISHED_GUIDES = {
         "prompt": "You have sketched three closures. What turns one sketch into a plan?"
       },
       {
-        "answer": "The closure slipped under that test condition.",
-        "explanation": "Improve the closure, then repeat the same shake test so you can compare.",
+        "answer": "The model opened on the first shake. We need more evidence to say why.",
+        "explanation": "Repeat the same shake test and watch the closure. Did it slip, tear or come loose? Use that observation to decide what to change.",
         "prompt": "Your paper model opens on the first shake. What did the test teach you?"
       },
       {
