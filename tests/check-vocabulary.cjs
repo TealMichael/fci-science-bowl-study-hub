@@ -126,18 +126,19 @@ assert.equal(item('r2-1-14').answer,'Two');
 assert(html.includes("day>='2026-12-15'&&day<='2026-12-18'"));
 console.log('Passed 118 workout question structure checks, 25 source-fact checks, material combinations, EDP order and selected calculation regressions.');
 
-// Exercise the real picker across both calendar modes without a database or network.
+// Exercise the real picker across calendar modes without a database or network.
 const workout = html.slice(html.indexOf('const authored='),html.indexOf('function render(){byId(\'workout-progress\')'));
 const simulate=vm.runInNewContext(data+'\n'+workout+`
 function screen(){}
 function render(){}
 (day)=>{
   schoolDate=()=>day;
+  Date=class extends RealDate {constructor(){super(day+'T12:00:00Z')}};
   begin();
   return session.map(q=>({id:q.id,topic:q.topic,kit:!!q.checkKit,
     ok:choices(q).filter(c=>c===q.answer).length===1}));
-}`,{document:{getElementById:()=>({})},localStorage:{getItem:()=>null},window:{addEventListener(){}},mastery:new Map(),schoolDate:()=> '2026-12-16'});
-for (const day of ['2026-12-14','2026-12-15','2026-12-18','2026-12-19']) {
+}`,{document:{getElementById:()=>({})},localStorage:{getItem:()=>null},window:{addEventListener(){}},mastery:new Map(),RealDate:Date,Intl,CONFIG:{timeZone:'America/Indiana/Indianapolis'},schoolDate:()=> '2026-12-16'});
+for (const day of ['2026-12-14','2026-12-15','2026-12-18','2027-01-06']) {
   for(let i=0;i<40;i++){
     const set=simulate(day);
     const focused=day>='2026-12-15'&&day<='2026-12-18';
@@ -162,3 +163,35 @@ assert.match(html,/two vertical sections/i);
 assert.match(html,/10-tooth gear.*20-tooth gear/);
 assert.match(html,/maximum load/i);
 assert.doesNotMatch(html,/The first question investigates/);
+
+const clockCode=html.slice(html.indexOf("const localDateFormat="),html.indexOf("function displayDate("));
+const winterContext=vm.createContext({document:{getElementById:()=>({})},localStorage:{getItem:()=>null},window:{addEventListener(){}},mastery:new Map(),CONFIG:{timeZone:'America/Indiana/Indianapolis'}});
+vm.runInContext(data+'\n'+clockCode+'\n'+workout,winterContext);
+const inspect=code=>vm.runInContext(code,winterContext);
+for (const [utc,active] of [['2026-12-18T13:59:59Z',false],['2026-12-18T14:00:00Z',true],['2026-12-25T00:00:00Z',true],['2027-01-05T13:14:59Z',true],['2027-01-05T13:15:00Z',false],['2027-01-06T00:00:00Z',false]]) {
+  assert.equal(inspect('winterActive(new Date("'+utc+'"))'),active,utc);
+}
+const winter=inspect('winterBank');
+assert.equal(winter.length,inspect("winterGroups.flatMap(g=>g[1]).length"));
+assert.equal(inspect('ids.size===bank.length'),true);
+assert.equal(new Set(winter.map(q=>q.id)).size,winter.length);
+for(const q of winter){
+  assert(q.id && q.prompt && q.explanation,q.topic);
+  assert.equal(q.choices.length,4);
+  assert.equal(new Set(q.choices).size,4);
+  assert.equal(q.choices.filter(c=>c===q.answer).length,1,q.id);
+}
+for(const [id,correct] of [[5,'2:45'],[6,'2 attempts and 1:14'],[7,'3:35'],[8,'4:15'],[4,'10 newtons'],[2,'60 cm']]){
+  assert.equal(winter.find(q=>q.id==='winter27-'+id).answer,correct);
+}
+for(const day of ['2026-12-19','2026-12-31','2027-01-04','2027-01-05']){
+ for(let i=0;i<100;i++){
+  const set=simulate(day);
+  assert.equal(set.length,8);
+  assert.equal(new Set(set.map(q=>q.id)).size,8);
+  assert.deepEqual([...set.map(q=>q.topic)].sort(),['Design limits','Evidence','Materials','Other machines','Prototypes','Pulleys','Rules','Test records']);
+  assert(set.every(q=>q.ok));
+ }
+}
+assert(inspect("history['winter27-5']={correct:false,last:100,count:1};winterSession().some(q=>q.id==='winter27-5')"));
+console.log('Passed winter boundaries, '+winter.length+' prompts, missed-item priority and 400 winter workouts.');
